@@ -1,7 +1,7 @@
 """add calendar event table
 
 Revision ID: fb243b779b53
-Revises: ec6bd3a55566
+Revises: f32bc67a91de
 Create Date: 2026-11-16 18:00:00.000000
 
 """
@@ -13,7 +13,7 @@ import sqlmodel
 
 
 revision: str = "fb243b779b53"
-down_revision: Union[str, Sequence[str], None] = "ec6bd3a55566"
+down_revision: Union[str, Sequence[str], None] = "f32bc67a91de"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
