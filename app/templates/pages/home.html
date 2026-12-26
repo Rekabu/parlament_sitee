@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Школьный парламент Зыковской СОШ{% endblock %}
+
+{% block content %}
+<section class="home-hero">
+    <div class="home-hero-glow home-hero-glow-one"></div>
+    <div class="home-hero-glow home-hero-glow-two"></div>
+
+    <div class="home-hero-copy">
+        <p class="home-eyebrow"><span></span> Ученическое самоуправление</p>
+        <h1>Школьный парламент<br><strong>Зыковской СОШ</strong></h1>
+        <p class="home-hero-lead">
+            Мы слышим учеников, превращаем идеи в реальные дела и делаем школьную жизнь
+            интереснее, честнее и ярче.
+        </p>
+
+        <div class="home-hero-actions">
+            <a href="/about" class="home-primary-button">Узнать о парламенте <span>→</span></a>
+            <a href="/feedback" class="home-secondary-button">Предложить идею</a>
+        </div>
+
+        <div class="home-hero-points" aria-label="Принципы парламента">
+            <span><b>01</b> Слушаем</span>
+            <span><b>02</b> Решаем</span>
+            <span><b>03</b> Действуем</span>
+        </div>
+    </div>
+
+    <div class="home-hero-visual" aria-label="Школьный парламент Зыковской СОШ">
+        <div class="home-logo-orbit home-logo-orbit-one"></div>
+        <div class="home-logo-orbit home-logo-orbit-two"></div>
+        <div class="home-logo-frame">
+            <img src="/static/img/logo.png" alt="Логотип Зыковской СОШ">
+        </div>
+        <div class="home-floating-card home-floating-card-top">
+            <span class="home-floating-icon">✦</span>
+            <div><b>Наше дело</b><small>Делать школу лучше</small></div>
+        </div>
+        <div class="home-floating-card home-floating-card-bottom">
+            <span class="home-floating-icon home-floating-icon-gold">✓</span>
+            <div><b>Твоя идея важна</b><small>Предложи своё решение</small></div>
+        </div>
+    </div>
+</section>
+
+<section class="home-section" aria-labelledby="home-mission-title">
+    <div class="home-section-heading">
+        <div>
+            <p class="home-section-eyebrow">Что мы делаем</p>
+            <h2 id="home-mission-title">Школьная жизнь — это команда</h2>
+        </div>
+        <p>Парламент объединяет учеников и помогает каждому быть услышанным.</p>
+    </div>
+
+    <div class="home-mission-grid">
+        <article class="home-mission-card home-mission-card-featured">
+            <span class="home-mission-number">01</span>
+            <div class="home-mission-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13v5m0 3h.01"/></svg>
+            </div>
+            <h3>Представляем интересы</h3>
+            <p>Собираем мнения учеников и передаём важные вопросы тем, кто может их решить.</p>
+        </article>
+
+        <article class="home-mission-card">
+            <span class="home-mission-number">02</span>
+            <div class="home-mission-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h16M8 15l3-4 3 2 4-6"/></svg>
+            </div>
+            <h3>Организуем мероприятия</h3>
+            <p>Создаём события, которые объединяют классы и делают школьные дни запоминающимися.</p>
+        </article>
+
+        <article class="home-mission-card">
+            <span class="home-mission-number">03</span>
+            <div class="home-mission-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M8 12h8m-4-4v8M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"/></svg>
+            </div>
+            <h3>Запускаем идеи</h3>
+            <p>Помогаем превратить полезное предложение ученика в конкретный результат для школы.</p>
+        </article>
+    </div>
+</section>
+
+<section class="home-section home-explore-section" aria-labelledby="home-explore-title">
+    <div class="home-section-heading home-explore-heading">
+        <div>
+            <p class="home-section-eyebrow">Навигация</p>
+            <h2 id="home-explore-title">Исследуйте парламент</h2>
+        </div>
+        <p>Все важные разделы — в одном месте.</p>
+    </div>
+
+    <div class="home-explore-grid">
+        <a href="/news" class="home-explore-card">
+            <span class="home-explore-icon">
+                <svg viewBox="0 0 24 24"><path d="M5 4h14v16H5V4Zm3 4h8M8 12h8M8 16h5"/></svg>
+            </span>
+            <span><b>Новости</b><small>Актуальные события и результаты</small></span>
+            <i>↗</i>
+        </a>
+
+        <a href="/calendar" class="home-explore-card">
+            <span class="home-explore-icon">
+                <svg viewBox="0 0 24 24"><path d="M5 3v3m14-3v3M3 9h18M4 5h16v16H4V5Z"/></svg>
+            </span>
+            <span><b>Календарь мероприятий</b><small>Что и когда происходит в школе</small></span>
+            <i>↗</i>
+        </a>
+
+        <a href="/members" class="home-explore-card">
+            <span class="home-explore-icon">
+                <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m7-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.87m-3-12a4 4 0 0 1 0 7.75"/></svg>
+            </span>
+            <span><b>Состав</b><small>Познакомьтесь с членами парламента</small></span>
+            <i>↗</i>
+        </a>
+
+        <a href="/feedback" class="home-explore-card home-explore-card-accent">
+            <span class="home-explore-icon">
+                <svg viewBox="0 0 24 24"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v8Z"/></svg>
+            </span>
+            <span><b>Ящик идей</b><small>Расскажите, как сделать школу лучше</small></span>
+            <i>↗</i>
+        </a>
+    </div>
+</section>
+
+<section class="home-cta">
+    <div>
+        <p class="home-section-eyebrow">Твоё мнение важно</p>
+        <h2>Есть идея для школы?</h2>
+        <p>Не оставляй её в голове — предложи её парламенту и помоги изменить школьную жизнь.</p>
+    </div>
+    <a href="/feedback" class="home-cta-button">Предложить идею <span>→</span></a>
+</section>
+{% endblock %}
