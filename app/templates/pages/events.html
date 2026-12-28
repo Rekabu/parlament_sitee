@@ -5,16 +5,19 @@
 
 {% block head %}
     {{ super() }}
-    <link rel="stylesheet" href="/static/css/events-calendar.css">
+    <link rel="stylesheet" href="/static/css/events-calendar.css?v=4">
 {% endblock %}
 
 {% block content %}
 <section class="events-page" aria-labelledby="events-title">
-    <header class="events-page-heading">
-        <div>
-            <p class="events-eyebrow">Жизнь школьного парламента</p>
+    <header class="shared-page-hero events-page-hero">
+        <div class="shared-page-hero-copy">
+            <p class="shared-page-eyebrow"><span></span> Жизнь школьного парламента</p>
             <h1 id="events-title">Календарь мероприятий</h1>
-            <p class="events-intro">Важные даты, встречи и события нашей школьной жизни.</p>
+            <p>Важные даты, встречи и события нашей школьной жизни — всё в одном календаре.</p>
+        </div>
+        <div class="shared-page-hero-mark" aria-hidden="true">
+            <small>Все события</small>
         </div>
     </header>
 
