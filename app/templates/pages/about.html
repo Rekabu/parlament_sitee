@@ -5,22 +5,94 @@
 {% block title %}{{ page.title }}{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-lg-9">
-        <!-- Оборачиваем текст в стильную карточку -->
-        <div class="custom-card p-4 p-md-5">
-            <h1 class="mb-4 fw-bold" style="color: var(--primary-navy);">{{ page.title }}</h1>
-            
-            <div class="page-content fs-5" style="line-height: 1.7;">
-                {{ content_html | safe }}
-            </div>
-            
-            <hr class="my-4 text-muted">
-            
-            <div class="d-flex justify-content-between align-items-center text-muted">
-                <a href="/" class="btn btn-outline-custom btn-sm">← На главную</a>
+<section class="about-page" aria-labelledby="about-title">
+    <header class="about-hero">
+        <div class="about-hero-copy">
+            <p class="about-eyebrow"><span></span> О школьном парламенте</p>
+            <h1 id="about-title">{{ page.title }}</h1>
+            <p class="about-hero-lead">
+                Голос учеников, общая команда и реальная работа для того, чтобы школа
+                становилась лучше каждый день.
+            </p>
+            <div class="about-hero-actions">
+                <a href="/members" class="about-primary-button">Познакомиться с составом <span>→</span></a>
+                <a href="/feedback" class="about-secondary-button">Предложить идею</a>
             </div>
         </div>
-    </div>
-</div>
+
+        <div class="about-hero-visual" aria-hidden="true">
+            <div class="about-visual-ring about-visual-ring-one"></div>
+            <div class="about-visual-ring about-visual-ring-two"></div>
+            <div class="about-visual-core">
+                <span>Мы</span>
+                <strong>за</strong>
+                <span>школу</span>
+            </div>
+            <div class="about-visual-note about-visual-note-one">
+                <b>Слушаем</b><span>мнения учеников</span>
+            </div>
+            <div class="about-visual-note about-visual-note-two">
+                <b>Действуем</b><span>для общего дела</span>
+            </div>
+        </div>
+    </header>
+
+    <section class="about-principles" aria-labelledby="about-principles-title">
+        <div class="about-section-heading">
+            <div>
+                <p class="about-section-eyebrow">Наш подход</p>
+                <h2 id="about-principles-title">Как работает парламент</h2>
+            </div>
+            <p>Мы превращаем идеи учеников в понятные решения и совместные дела.</p>
+        </div>
+
+        <div class="about-principles-grid">
+            <article class="about-principle-card">
+                <span class="about-principle-number">01</span>
+                <div class="about-principle-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13v5m0 3h.01"/></svg>
+                </div>
+                <h3>Слушаем</h3>
+                <p>Собираем мнения, предложения и вопросы учеников разных классов.</p>
+            </article>
+
+            <article class="about-principle-card about-principle-card-featured">
+                <span class="about-principle-number">02</span>
+                <div class="about-principle-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h16M8 15l3-4 3 2 4-6"/></svg>
+                </div>
+                <h3>Обсуждаем</h3>
+                <p>Находим общую позицию и выбираем решения, которые помогут всей школе.</p>
+            </article>
+
+            <article class="about-principle-card">
+                <span class="about-principle-number">03</span>
+                <div class="about-principle-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M8 12h8m-4-4v8M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"/></svg>
+                </div>
+                <h3>Действуем</h3>
+                <p>Организуем мероприятия и доводим полезные идеи до реального результата.</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="about-story" aria-labelledby="about-story-title">
+        <div class="about-story-heading">
+            <p class="about-section-eyebrow">Подробнее</p>
+            <h2 id="about-story-title">О нашем парламенте</h2>
+        </div>
+        <div class="about-story-content page-content">
+            {{ content_html | safe }}
+        </div>
+    </section>
+
+    <section class="about-cta">
+        <div>
+            <p class="about-section-eyebrow">Будь частью изменений</p>
+            <h2>Хочешь сделать школу лучше?</h2>
+            <p>Расскажи о своей идеи — вместе мы найдём способ воплотить её в жизнь.</p>
+        </div>
+        <a href="/feedback" class="about-cta-button">Предложить идею <span>→</span></a>
+    </section>
+</section>
 {% endblock %}
