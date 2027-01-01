@@ -1,12 +1,81 @@
+from io import BytesIO
+from pathlib import Path
+from uuid import uuid4
+
+from fastapi import HTTPException
+from PIL import Image
 from sqladmin import Admin, ModelView
 from sqladmin.authentication import AuthenticationBackend
 from sqladmin.i18n import I18nConfig
+from starlette.datastructures import UploadFile
 from starlette.requests import Request
-from wtforms import SelectField
+from wtforms import FileField, Form, SelectField
 from app.db.session import engine
 from app.models import User, Page, News, Member, Committee, Feedback, Idea, IdeaVote, Event
 from app.core.config import settings
 from sqlmodel import Session, select
+
+
+MAX_MEMBER_PHOTO_SIZE = 5 * 1024 * 1024
+MAX_MEMBER_PHOTO_PIXELS = 20_000_000
+MEMBER_PHOTO_DIR = Path(__file__).resolve().parent / "static" / "uploads" / "members"
+MEMBER_PHOTO_FORMATS = {"JPEG": ".jpg", "PNG": ".png", "WEBP": ".webp"}
+
+
+class MemberAdminForm(Form):
+    photo_upload = FileField("Фотография (JPG, PNG или WebP; до 5 МБ)")
+
+
+async def _store_member_photo(upload: UploadFile | None) -> str | None:
+    if upload is None or not upload.filename:
+        return None
+
+    contents = await upload.read(MAX_MEMBER_PHOTO_SIZE + 1)
+    if len(contents) > MAX_MEMBER_PHOTO_SIZE:
+        raise HTTPException(
+            status_code=400,
+            detail="Размер фотографии не должен превышать 5 МБ",
+        )
+    if not contents:
+        return None
+
+    try:
+        with Image.open(BytesIO(contents)) as image:
+            image_format = image.format
+            if image_format not in MEMBER_PHOTO_FORMATS:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Поддерживаются только фотографии JPG, PNG и WebP",
+                )
+            if image.width * image.height > MAX_MEMBER_PHOTO_PIXELS:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Разрешение фотографии слишком большое",
+                )
+            image.verify()
+
+        with Image.open(BytesIO(contents)) as image:
+            image.load()
+            if image_format == "JPEG":
+                image = image.convert("RGB")
+
+            output = BytesIO()
+            options: dict[str, int | bool] = {"optimize": True}
+            if image_format == "JPEG":
+                options["quality"] = 90
+            elif image_format == "WEBP":
+                options = {"quality": 90, "method": 6}
+            image.save(output, format=image_format, **options)
+    except (Image.DecompressionBombError, OSError, ValueError) as exc:
+        raise HTTPException(
+            status_code=400,
+            detail="Не удалось прочитать файл фотографии",
+        ) from exc
+
+    filename = f"{uuid4().hex}{MEMBER_PHOTO_FORMATS[image_format]}"
+    MEMBER_PHOTO_DIR.mkdir(parents=True, exist_ok=True)
+    (MEMBER_PHOTO_DIR / filename).write_bytes(output.getvalue())
+    return filename
 
 
 class UserAdmin(ModelView, model=User):
@@ -85,6 +154,8 @@ class CommitteeAdmin(ModelView, model=Committee):
 
 class MemberAdmin(ModelView, model=Member):
     column_list = [Member.id, Member.last_name, Member.first_name, Member.role, Member.class_name]
+    form_excluded_columns = [Member.photo]
+    form_base_class = MemberAdminForm
     column_labels = {
         Member.id: "ID",
         Member.first_name: "Имя",
@@ -100,7 +171,21 @@ class MemberAdmin(ModelView, model=Member):
     name = "Участник"
     name_plural = "Состав парламента"
     icon = "fa-solid fa-users"
-    
+
+    async def insert_model(self, request: Request, data: dict):
+        data = data.copy()
+        upload = data.pop("photo_upload", None)
+        data["photo"] = await _store_member_photo(upload)
+        return await super().insert_model(request, data)
+
+    async def update_model(self, request: Request, pk: str, data: dict):
+        data = data.copy()
+        upload = data.pop("photo_upload", None)
+        photo = await _store_member_photo(upload)
+        if photo is not None:
+            data["photo"] = photo
+        return await super().update_model(request, pk, data)
+
 
 class AdminAuth(AuthenticationBackend):
     async def login(self, request: Request) -> bool:

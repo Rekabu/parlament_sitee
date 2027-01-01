@@ -19,6 +19,10 @@ class Member(SQLModel, table=True):
     
     # Поле для хранения имени файла с фото
     photo: str | None = Field(default=None)  
+
+    @property
+    def photo_upload(self) -> None:
+        return None
     
     # Связь с комитетом
     committee_id: int | None = Field(default=None, foreign_key="committee.id")
