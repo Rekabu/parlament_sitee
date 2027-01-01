@@ -1,4 +1,5 @@
 from datetime import datetime
+from sqlalchemy import Column, LargeBinary
 from sqlmodel import SQLModel, Field
 
 
@@ -19,6 +20,10 @@ class Member(SQLModel, table=True):
     
     # Поле для хранения имени файла с фото
     photo: str | None = Field(default=None)  
+    photo_data: bytes | None = Field(
+        default=None,
+        sa_column=Column(LargeBinary, nullable=True),
+    )
 
     @property
     def photo_upload(self) -> None:

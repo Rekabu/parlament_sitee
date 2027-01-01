@@ -20,7 +20,9 @@
             {% if member.order_priority == 1 %}
             <article class="member-president-card">
                 <div class="member-president-avatar">
-                    {% if member.photo %}
+                    {% if member.photo == "database" %}
+                        <img src="/members/{{ member.id }}/photo" alt="{{ member.first_name }} {{ member.last_name }}">
+                    {% elif member.photo %}
                         <img src="/static/uploads/members/{{ member.photo }}" alt="{{ member.first_name }} {{ member.last_name }}">
                     {% else %}
                         <span>{{ member.first_name[0] }}{{ member.last_name[0] }}</span>
@@ -51,7 +53,9 @@
                 {% if member.order_priority != 1 %}
                 <article class="member-card">
                     <div class="member-card-avatar">
-                        {% if member.photo %}
+                        {% if member.photo == "database" %}
+                            <img src="/members/{{ member.id }}/photo" alt="{{ member.first_name }} {{ member.last_name }}">
+                        {% elif member.photo %}
                             <img src="/static/uploads/members/{{ member.photo }}" alt="{{ member.first_name }} {{ member.last_name }}">
                         {% else %}
                             <span>{{ member.first_name[0] }}{{ member.last_name[0] }}</span>

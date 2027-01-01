@@ -1,9 +1,6 @@
 from io import BytesIO
-from pathlib import Path
-from uuid import uuid4
-
 from fastapi import HTTPException
-from PIL import Image
+from PIL import Image, ImageOps
 from sqladmin import Admin, ModelView
 from sqladmin.authentication import AuthenticationBackend
 from sqladmin.i18n import I18nConfig
@@ -18,15 +15,14 @@ from sqlmodel import Session, select
 
 MAX_MEMBER_PHOTO_SIZE = 5 * 1024 * 1024
 MAX_MEMBER_PHOTO_PIXELS = 20_000_000
-MEMBER_PHOTO_DIR = Path(__file__).resolve().parent / "static" / "uploads" / "members"
-MEMBER_PHOTO_FORMATS = {"JPEG": ".jpg", "PNG": ".png", "WEBP": ".webp"}
+MEMBER_PHOTO_FORMATS = {"JPEG", "PNG", "WEBP"}
 
 
 class MemberAdminForm(Form):
     photo_upload = FileField("Фотография (JPG, PNG или WebP; до 5 МБ)")
 
 
-async def _store_member_photo(upload: UploadFile | None) -> str | None:
+async def _store_member_photo(upload: UploadFile | None) -> bytes | None:
     if upload is None or not upload.filename:
         return None
 
@@ -41,8 +37,7 @@ async def _store_member_photo(upload: UploadFile | None) -> str | None:
 
     try:
         with Image.open(BytesIO(contents)) as image:
-            image_format = image.format
-            if image_format not in MEMBER_PHOTO_FORMATS:
+            if image.format not in MEMBER_PHOTO_FORMATS:
                 raise HTTPException(
                     status_code=400,
                     detail="Поддерживаются только фотографии JPG, PNG и WebP",
@@ -55,27 +50,24 @@ async def _store_member_photo(upload: UploadFile | None) -> str | None:
             image.verify()
 
         with Image.open(BytesIO(contents)) as image:
-            image.load()
-            if image_format == "JPEG":
+            image = ImageOps.exif_transpose(image)
+            image.thumbnail((1600, 1600), Image.Resampling.LANCZOS)
+            if image.mode in ("RGBA", "LA") or "transparency" in image.info:
+                rgba = image.convert("RGBA")
+                background = Image.new("RGB", rgba.size, "white")
+                background.paste(rgba, mask=rgba.getchannel("A"))
+                image = background
+            else:
                 image = image.convert("RGB")
-
             output = BytesIO()
-            options: dict[str, int | bool] = {"optimize": True}
-            if image_format == "JPEG":
-                options["quality"] = 90
-            elif image_format == "WEBP":
-                options = {"quality": 90, "method": 6}
-            image.save(output, format=image_format, **options)
+            image.save(output, format="JPEG", quality=85, optimize=True, progressive=True)
     except (Image.DecompressionBombError, OSError, ValueError) as exc:
         raise HTTPException(
             status_code=400,
             detail="Не удалось прочитать файл фотографии",
         ) from exc
 
-    filename = f"{uuid4().hex}{MEMBER_PHOTO_FORMATS[image_format]}"
-    MEMBER_PHOTO_DIR.mkdir(parents=True, exist_ok=True)
-    (MEMBER_PHOTO_DIR / filename).write_bytes(output.getvalue())
-    return filename
+    return output.getvalue()
 
 
 class UserAdmin(ModelView, model=User):
@@ -154,7 +146,7 @@ class CommitteeAdmin(ModelView, model=Committee):
 
 class MemberAdmin(ModelView, model=Member):
     column_list = [Member.id, Member.last_name, Member.first_name, Member.role, Member.class_name]
-    form_excluded_columns = [Member.photo]
+    form_excluded_columns = [Member.photo, Member.photo_data]
     form_base_class = MemberAdminForm
     column_labels = {
         Member.id: "ID",
@@ -175,15 +167,18 @@ class MemberAdmin(ModelView, model=Member):
     async def insert_model(self, request: Request, data: dict):
         data = data.copy()
         upload = data.pop("photo_upload", None)
-        data["photo"] = await _store_member_photo(upload)
+        photo_data = await _store_member_photo(upload)
+        data["photo_data"] = photo_data
+        data["photo"] = "database" if photo_data is not None else None
         return await super().insert_model(request, data)
 
     async def update_model(self, request: Request, pk: str, data: dict):
         data = data.copy()
         upload = data.pop("photo_upload", None)
-        photo = await _store_member_photo(upload)
-        if photo is not None:
-            data["photo"] = photo
+        photo_data = await _store_member_photo(upload)
+        if photo_data is not None:
+            data["photo_data"] = photo_data
+            data["photo"] = "database"
         return await super().update_model(request, pk, data)
 
 
